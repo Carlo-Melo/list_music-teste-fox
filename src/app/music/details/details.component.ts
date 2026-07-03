@@ -4,6 +4,7 @@ import { ReactiveFormsModule, FormBuilder, FormGroup } from '@angular/forms';
 import { MusicService, Music } from '../music.service';
 import { CommonModule } from '@angular/common';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { AuthService } from '../../auth/auth.service';
 
 @Component({
   selector: 'app-details',
@@ -22,13 +23,15 @@ export class DetailsComponent implements OnInit {
     private musicService: MusicService,
     private fb: FormBuilder,
     private router: Router,
-    private snackBar: MatSnackBar
+    private snackBar: MatSnackBar,
+    public authService: AuthService
   ) {
     this.musicForm = this.fb.group({
       singer: [''],
       song: [''],
       genre: [''],
-      registrationDate: ['']
+      registrationDate: [''],
+      isPublic: [false]
     });
   }
 
@@ -49,7 +52,8 @@ export class DetailsComponent implements OnInit {
             singer: this.music.singer,
             song: this.music.song,
             genre: this.music.genre,
-            registrationDate: this.music.registrationDate
+            registrationDate: this.music.registrationDate,
+            isPublic: this.music.isPublic
           });
         }
       },
@@ -106,5 +110,41 @@ export class DetailsComponent implements OnInit {
 
   goBackToList(): void {
     this.router.navigate(['/list']); // Navegar para a rota da lista de músicas
+  }
+
+  // Só quem cadastrou a música pode editar ela
+  isOwner(): boolean {
+    const user = this.authService.getUser();
+    return !!user && !!this.music?.createdBy && user.id === this.music.createdBy;
+  }
+
+  // Alterna a música entre pública e privada, sem precisar abrir o formulário de edição
+  togglePublic(): void {
+    if (!this.music || !this.music._id) return;
+
+    const updatedMusic = {
+      ...this.music,
+      isPublic: !this.music.isPublic
+    };
+
+    this.musicService.updateMusic(this.music._id, updatedMusic).subscribe({
+      next: (updated) => {
+        this.music = updated;
+        this.musicForm.patchValue({ isPublic: updated.isPublic });
+        this.snackBar.open(
+          updated.isPublic ? 'Música tornada pública!' : 'Música tornada privada!',
+          'Fechar',
+          { duration: 3000, horizontalPosition: 'center', verticalPosition: 'top' }
+        );
+      },
+      error: (error) => {
+        console.error('Erro ao alterar visibilidade da música', error);
+        this.snackBar.open('Erro ao alterar a visibilidade da música!', 'Fechar', {
+          duration: 3000,
+          horizontalPosition: 'center',
+          verticalPosition: 'top',
+        });
+      }
+    });
   }
 }

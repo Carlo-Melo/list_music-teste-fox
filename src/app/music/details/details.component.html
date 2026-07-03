@@ -6,10 +6,16 @@
       <p><strong>Música:</strong> {{ music.song }}</p>
       <p><strong>Gênero:</strong> {{ music.genre }}</p>
       <p><strong>Data de Registro:</strong> {{ music.registrationDate | date: 'yyyy-MM-dd':'UTC' }}</p>
-  
-        <!-- Botão para editar -->
-        <button class="bg-blue-500 text-white p-2 rounded-md hover:bg-blue-600 mt-4" (click)="toggleEdit()">
+      <p *ngIf="music.createdByName"><strong>Publicado por:</strong> {{ music.createdByName }}</p>
+      <p *ngIf="music.isPublic" class="text-green-600 font-medium">Pública</p>
+
+        <!-- Botão para editar (só pra quem cadastrou a música) -->
+        <button *ngIf="isOwner()" class="bg-blue-500 text-white p-2 rounded-md hover:bg-blue-600 mt-4" (click)="toggleEdit()">
             Editar
+        </button>
+        <!-- Botão para publicar/despublicar (só pra quem cadastrou a música) -->
+        <button *ngIf="isOwner()" class="bg-purple-600 text-white p-2 rounded-md hover:bg-purple-700 mt-4" (click)="togglePublic()">
+            {{ music.isPublic ? 'Tornar Privada' : 'Publicar Música' }}
         </button>
         <!-- Botão para voltar à lista de músicas -->
         <button class="bg-black text-white p-2 rounded-md hover:bg-gray-600 mt-4" (click)="goBackToList()">
@@ -67,6 +73,14 @@
           </div>
         </div>
   
+        <!-- Tornar pública -->
+        <div class="sm:col-span-6">
+          <label class="flex items-center gap-2 text-sm font-medium leading-6 text-gray-900">
+            <input type="checkbox" formControlName="isPublic" class="rounded border-gray-300">
+            Tornar essa música pública (outros usuários poderão vê-la com o seu nome)
+          </label>
+        </div>
+
         <!-- Botão de Enviar -->
         <div class="sm:col-span-6">
           <button

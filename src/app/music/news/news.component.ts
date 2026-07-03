@@ -24,7 +24,7 @@
         singer: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(50)]],
         song: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(50)]],
         genre: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(30)]],
-        registrationDate: ['', Validators.required], 
+        registrationDate: ['', Validators.required],
       });
     }
 

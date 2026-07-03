@@ -8,6 +8,9 @@ export interface Music {
   song: string;
   genre: string;
   registrationDate: string;
+  createdBy?: string;
+  createdByName?: string;
+  isPublic?: boolean;
 }
 
 @Injectable({
