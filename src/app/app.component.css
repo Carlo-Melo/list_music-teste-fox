@@ -1,6 +1,11 @@
 .brand {
   cursor: pointer;
   font-weight: 600;
+  color: var(--nt-accent-light);
+  letter-spacing: 0.02em;
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
 .spacer {
@@ -9,4 +14,49 @@
 
 .user-name {
   margin-right: 12px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.user-avatar {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--nt-glass-bg-strong);
+  border: 1px solid var(--nt-accent);
+  color: var(--nt-accent-light);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 12px;
+  margin-right: 8px;
+}
+
+/* Botões de autenticação no toolbar, com contraste próprio (não usam mais o texto padrão do mat-button) */
+.toolbar-btn {
+  border-radius: var(--nt-radius-pill) !important;
+  padding: 0 14px !important;
+  margin-left: 6px;
+}
+
+.toolbar-btn-entrar {
+  background: rgba(255, 255, 255, 0.12) !important;
+  border: 1px solid var(--nt-glass-border);
+  --mdc-text-button-label-text-color: var(--nt-text);
+  color: var(--nt-text) !important;
+}
+
+.toolbar-btn-cadastrar {
+  background: linear-gradient(135deg, var(--nt-accent-light), var(--nt-accent-dark)) !important;
+  --mdc-text-button-label-text-color: #06170c;
+  color: #06170c !important;
+  font-weight: 600;
+}
+
+.toolbar-btn-sair {
+  background: rgba(226, 75, 74, 0.18) !important;
+  border: 1px solid rgba(226, 75, 74, 0.45);
+  --mdc-text-button-label-text-color: #ffcfcd;
+  color: #ffcfcd !important;
 }

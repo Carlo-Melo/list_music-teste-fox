@@ -3,4 +3,431 @@
 @tailwind components;
 @tailwind utilities;
 html, body { height: 100%; }
-body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
+
+/* ==========================================================================
+   Neo-Tactile Design System (verde / Spotify)
+   Extraído de referência glassmorphism dark-UI: cards translúcidos com blur,
+   botões em pílula, toggles e glow de destaque. Paleta trocada de azul -> verde.
+   ========================================================================== */
+:root {
+  --nt-bg: #070b09;
+  --nt-glass-bg: rgba(255, 255, 255, 0.06);
+  --nt-glass-bg-strong: rgba(255, 255, 255, 0.12);
+  --nt-glass-border: rgba(255, 255, 255, 0.14);
+  --nt-glass-blur: 18px;
+
+  --nt-accent: #1DB954;
+  --nt-accent-light: #1ED760;
+  --nt-accent-dark: #12873f;
+  --nt-accent-glow: rgba(29, 185, 84, 0.5);
+
+  --nt-danger: #e24b4a;
+  --nt-danger-bg: rgba(226, 75, 74, 0.16);
+  --nt-danger-border: rgba(226, 75, 74, 0.4);
+  --nt-danger-text: #ffb3b0;
+
+  --nt-text: #eafdf1;
+  --nt-text-muted: #9fb8a9;
+
+  --nt-radius-lg: 28px;
+  --nt-radius-md: 14px;
+  --nt-radius-pill: 999px;
+  --nt-shadow: 0 10px 40px rgba(0, 0, 0, 0.45);
+}
+
+body {
+  margin: 0;
+  font-family: "Poppins", Roboto, "Helvetica Neue", sans-serif;
+  color: var(--nt-text);
+  background:
+    radial-gradient(ellipse 120% 70% at 15% -10%, rgba(29, 185, 84, 0.16), transparent 55%),
+    radial-gradient(ellipse 90% 60% at 100% 0%, rgba(29, 185, 84, 0.08), transparent 50%),
+    linear-gradient(135deg, transparent 42%, rgba(255, 255, 255, 0.04) 50%, transparent 58%),
+    var(--nt-bg);
+  background-attachment: fixed;
+  min-height: 100vh;
+}
+
+a { color: var(--nt-accent-light); }
+
+h1, h2, h3, h4 {
+  font-family: "Poppins", Roboto, "Helvetica Neue", sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* Título padrão de cada tela (Listagem, Detalhes, Cadastrar, Entrar, Criar conta) */
+.page-title, .list-title {
+  margin: 0.5rem 0 1rem;
+  letter-spacing: -0.005em;
+}
+
+/* Linha de botões de ação, com espaçamento consistente entre eles */
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  margin-top: 1.25rem;
+}
+
+/* Mesma ideia, mas pra dentro de uma célula de tabela (esquerda, sem margem de topo) */
+.table-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+}
+
+.brand-logo {
+  height: 32px;
+  width: auto;
+  display: block;
+}
+
+/* Botão de play redondo, que encaminha pra ouvir a faixa no Spotify (external_urls.spotify) */
+.play-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #1c2420, #05100a 75%);
+  border: 2px solid var(--nt-accent);
+  box-shadow: 0 0 14px var(--nt-accent-glow);
+  color: #fff;
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.play-button:hover {
+  transform: scale(1.08);
+  box-shadow: 0 0 22px var(--nt-accent-glow);
+}
+.play-button .material-icons {
+  font-size: 22px;
+  margin-left: 2px;
+}
+.play-button-sm {
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+}
+.play-button-sm .material-icons {
+  font-size: 17px;
+}
+
+/* Base glass surface, reutilizável via class="glass-panel" nos templates */
+.glass-panel {
+  background: var(--nt-glass-bg);
+  -webkit-backdrop-filter: blur(var(--nt-glass-blur));
+  backdrop-filter: blur(var(--nt-glass-blur));
+  border: 1px solid var(--nt-glass-border);
+  border-radius: var(--nt-radius-lg);
+  box-shadow: var(--nt-shadow);
+}
+
+.badge-public {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 12px;
+  border-radius: var(--nt-radius-pill);
+  background: rgba(29, 185, 84, 0.16) !important;
+  color: var(--nt-accent-light) !important;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border: 1px solid rgba(29, 185, 84, 0.4);
+}
+
+/* Avatar de fallback nos cards de música sem capa (substitui o placeholder vazio) */
+.example-header-image {
+  background: var(--nt-glass-bg-strong);
+  border: 1px solid var(--nt-glass-border);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.example-header-image::before {
+  content: "\266A";
+  color: var(--nt-accent-light);
+  font-size: 20px;
+}
+
+/* --------------------------------------------------------------------------
+   Overrides das utilities Tailwind já usadas nos templates, para encaixar no
+   tema escuro translúcido sem precisar reescrever cada classe nos HTML.
+   -------------------------------------------------------------------------- */
+.text-gray-900, .text-gray-800, .text-gray-700 { color: var(--nt-text) !important; }
+.text-gray-600, .text-gray-500, .text-gray-400 { color: var(--nt-text-muted) !important; }
+.text-green-600 { color: var(--nt-accent-light) !important; }
+
+.bg-white {
+  background: var(--nt-glass-bg) !important;
+  -webkit-backdrop-filter: blur(var(--nt-glass-blur));
+  backdrop-filter: blur(var(--nt-glass-blur));
+}
+.shadow-md, .shadow-sm { box-shadow: var(--nt-shadow) !important; }
+.rounded-lg { border-radius: var(--nt-radius-lg) !important; }
+.rounded { border-radius: var(--nt-radius-md) !important; }
+
+.border-gray-900\/10, .border-gray-300, .border-gray-200, .divide-gray-200 > :not([hidden]) ~ :not([hidden]) {
+  border-color: var(--nt-glass-border) !important;
+}
+.ring-gray-300 { --tw-ring-color: rgba(255, 255, 255, 0.18) !important; }
+.focus\:ring-indigo-600:focus { --tw-ring-color: var(--nt-accent) !important; }
+.placeholder\:text-gray-400::placeholder { color: var(--nt-text-muted) !important; }
+.hover\:bg-gray-100:hover { background: rgba(255, 255, 255, 0.08) !important; }
+
+input.rounded-md, input[type="date"].rounded-md {
+  background: rgba(255, 255, 255, 0.06) !important;
+  color: var(--nt-text) !important;
+  padding: 9px 14px !important;
+  box-sizing: border-box !important;
+}
+
+/* Ícone do seletor de data nativo: por padrão vem escuro e quase invisível no tema escuro */
+input[type="date"]::-webkit-calendar-picker-indicator {
+  filter: invert(70%) sepia(50%) saturate(500%) hue-rotate(90deg) brightness(1.1);
+  cursor: pointer;
+  padding: 4px;
+  margin-right: -4px;
+  transform: scale(1.3);
+}
+
+/* Campo de texto/senha "glass", usado nos formulários de login e cadastro de usuário */
+.glass-input {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--nt-glass-border);
+  border-radius: var(--nt-radius-md);
+  padding: 10px 14px;
+  color: var(--nt-text);
+  font-family: inherit;
+  font-size: 0.95rem;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.glass-input::placeholder { color: var(--nt-text-muted); }
+.glass-input:focus {
+  border-color: var(--nt-accent);
+  box-shadow: 0 0 0 3px rgba(29, 185, 84, 0.25);
+}
+
+/* Botões em pílula, cada cor Tailwind original vira uma "role" do design system */
+.bg-indigo-600, .bg-indigo-500, .bg-green-600, .bg-purple-600, .bg-blue-500, .bg-black, .bg-red-500 {
+  padding: 8px 20px !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  transition: filter 0.15s ease, background 0.15s ease;
+}
+
+.bg-indigo-600, .bg-indigo-500 {
+  background: var(--nt-accent) !important;
+  color: #06170c !important;
+  border-radius: var(--nt-radius-pill) !important;
+  box-shadow: 0 0 16px var(--nt-accent-glow);
+}
+.hover\:bg-indigo-700:hover, .hover\:bg-indigo-600:hover { background: var(--nt-accent-dark) !important; }
+
+.bg-green-600 {
+  background: linear-gradient(135deg, var(--nt-accent-light), var(--nt-accent-dark)) !important;
+  color: #06170c !important;
+  border-radius: var(--nt-radius-pill) !important;
+  box-shadow: 0 0 16px var(--nt-accent-glow);
+}
+.hover\:bg-green-700:hover { filter: brightness(1.08); }
+
+.bg-purple-600 {
+  background: linear-gradient(135deg, var(--nt-accent-light), var(--nt-accent-dark)) !important;
+  color: #06170c !important;
+  border-radius: var(--nt-radius-pill) !important;
+  box-shadow: 0 0 16px var(--nt-accent-glow);
+}
+.hover\:bg-purple-700:hover { filter: brightness(1.08); }
+
+.bg-blue-500 {
+  background: var(--nt-glass-bg-strong) !important;
+  color: var(--nt-text) !important;
+  border: 1px solid var(--nt-glass-border) !important;
+  border-radius: var(--nt-radius-pill) !important;
+}
+.hover\:bg-blue-600:hover { background: var(--nt-glass-bg) !important; border-color: var(--nt-accent) !important; }
+
+.bg-black {
+  background: var(--nt-glass-bg-strong) !important;
+  color: var(--nt-text) !important;
+  border: 1px solid var(--nt-glass-border) !important;
+  border-radius: var(--nt-radius-pill) !important;
+}
+.hover\:bg-gray-600:hover { background: var(--nt-glass-bg) !important; }
+
+.bg-red-500 {
+  background: var(--nt-danger-bg) !important;
+  color: var(--nt-danger-text) !important;
+  border: 1px solid var(--nt-danger-border) !important;
+  border-radius: var(--nt-radius-pill) !important;
+}
+.hover\:bg-red-600:hover { background: rgba(226, 75, 74, 0.28) !important; }
+.text-red-500 { color: var(--nt-danger-text) !important; }
+
+/* Estado ativo para os toggles "Cards / Tabela" */
+.is-active {
+  outline: 2px solid var(--nt-accent-light);
+  outline-offset: 2px;
+}
+
+/* --------------------------------------------------------------------------
+   Angular Material — reskin para o mesmo tema glass verde
+   -------------------------------------------------------------------------- */
+.mat-toolbar {
+  background: rgba(7, 11, 9, 0.75) !important;
+  color: var(--nt-text) !important;
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--nt-glass-border);
+}
+
+.mat-mdc-card {
+  background: var(--nt-glass-bg) !important;
+  -webkit-backdrop-filter: blur(var(--nt-glass-blur));
+  backdrop-filter: blur(var(--nt-glass-blur));
+  border: 1px solid var(--nt-glass-border) !important;
+  border-radius: var(--nt-radius-lg) !important;
+  box-shadow: var(--nt-shadow) !important;
+  color: var(--nt-text) !important;
+}
+.mat-mdc-card .mat-mdc-card-title,
+.mat-mdc-card .mat-mdc-card-subtitle,
+.mat-mdc-card p,
+.mat-mdc-card strong,
+.mat-mdc-card h2 {
+  color: var(--nt-text) !important;
+}
+.mat-mdc-card-content {
+  padding: 4px 16px 8px !important;
+}
+.mat-mdc-card-content p {
+  margin: 6px 0 !important;
+}
+.mat-mdc-card-actions {
+  gap: 14px !important;
+  padding: 12px 16px 18px !important;
+  margin-top: 4px;
+  border-top: 1px solid var(--nt-glass-border);
+}
+.mat-mdc-card-actions .mdc-button {
+  padding: 0 20px !important;
+  min-width: 0 !important;
+}
+
+.mat-mdc-raised-button.mat-primary, .mat-mdc-unelevated-button.mat-primary {
+  background: linear-gradient(135deg, var(--nt-accent-light), var(--nt-accent-dark)) !important;
+  color: #06170c !important;
+  box-shadow: 0 0 18px var(--nt-accent-glow) !important;
+  border-radius: var(--nt-radius-pill) !important;
+}
+
+.mat-mdc-form-field { color: var(--nt-text); }
+.mat-mdc-text-field-wrapper {
+  background: rgba(255, 255, 255, 0.05) !important;
+  border-radius: var(--nt-radius-md);
+}
+.mdc-text-field--outlined .mdc-notched-outline__leading,
+.mdc-text-field--outlined .mdc-notched-outline__notch,
+.mdc-text-field--outlined .mdc-notched-outline__trailing {
+  border-color: var(--nt-glass-border) !important;
+}
+.mat-mdc-form-field.mat-focused .mdc-notched-outline__leading,
+.mat-mdc-form-field.mat-focused .mdc-notched-outline__notch,
+.mat-mdc-form-field.mat-focused .mdc-notched-outline__trailing {
+  border-color: var(--nt-accent) !important;
+}
+.mat-mdc-form-field-label, .mdc-floating-label { color: var(--nt-text-muted) !important; }
+input.mat-mdc-input-element { color: var(--nt-text) !important; }
+
+.mat-mdc-table { background: transparent !important; color: var(--nt-text); }
+.mat-mdc-header-row, .mat-mdc-row { background: transparent !important; }
+.mat-mdc-header-cell { color: var(--nt-text-muted) !important; border-bottom-color: var(--nt-glass-border) !important; }
+.mat-mdc-cell { color: var(--nt-text) !important; border-bottom-color: var(--nt-glass-border) !important; }
+
+.mat-mdc-snack-bar-container {
+  --mdc-snackbar-container-color: #12201a;
+  --mdc-snackbar-supporting-text-color: var(--nt-text);
+}
+
+.mat-mdc-dialog-container .mdc-dialog__surface {
+  background: var(--nt-glass-bg-strong) !important;
+  -webkit-backdrop-filter: blur(var(--nt-glass-blur));
+  backdrop-filter: blur(var(--nt-glass-blur));
+  border: 1px solid var(--nt-glass-border) !important;
+  border-radius: var(--nt-radius-lg) !important;
+  box-shadow: var(--nt-shadow) !important;
+  color: var(--nt-text) !important;
+}
+.cdk-overlay-dark-backdrop { background: rgba(0, 0, 0, 0.6) !important; }
+
+.confirm-dialog { padding: 1.5rem; text-align: center; }
+.confirm-dialog h3 { margin: 0.5rem 0 0.5rem; color: var(--nt-text); }
+.confirm-dialog p { color: var(--nt-text-muted); margin: 0 0 0.5rem; font-size: 0.9rem; }
+.confirm-actions { display: flex; justify-content: center; gap: 12px; margin-top: 1.25rem; }
+
+/* Ícones inline nos botões (usa a fonte Material Icons já carregada no index.html) */
+.material-icons.btn-icon {
+  font-size: 18px;
+  vertical-align: -4px;
+  margin-right: 6px;
+}
+
+/* Chip para gênero musical */
+.chip-genre {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 12px;
+  border-radius: var(--nt-radius-pill);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--nt-glass-border);
+  color: var(--nt-accent-light);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+/* Spinner de loading */
+.nt-spinner {
+  width: 36px;
+  height: 36px;
+  border: 3px solid var(--nt-glass-border);
+  border-top-color: var(--nt-accent);
+  border-radius: 50%;
+  display: inline-block;
+  animation: nt-spin 0.8s linear infinite;
+}
+.nt-spinner-sm {
+  width: 14px;
+  height: 14px;
+  border-width: 2px;
+  vertical-align: -2px;
+  margin-right: 6px;
+}
+@keyframes nt-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Estado vazio */
+.empty-state {
+  text-align: center;
+  color: var(--nt-text-muted);
+}
+.empty-state .material-icons {
+  font-size: 40px;
+  color: var(--nt-text-muted);
+}

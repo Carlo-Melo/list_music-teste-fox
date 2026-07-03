@@ -1,15 +1,27 @@
-<mat-toolbar color="primary">
-  <span routerLink="/list" class="brand">Music Crud</span>
+<mat-toolbar>
+  <span routerLink="/list" class="brand">
+    <img src="/fox-logo.png" alt="Fox Digital Commodities" class="brand-logo">
+    Teste Pratico Fox Grãos
+  </span>
   <span class="spacer"></span>
 
   <ng-container *ngIf="authService.isLoggedIn(); else loggedOut">
-    <span class="user-name">Olá, {{ authService.getUser()?.name }}</span>
-    <button mat-button (click)="logout()">Sair</button>
+    <span class="user-name">
+      <span class="user-avatar">{{ (authService.getUser()?.name || '?').charAt(0).toUpperCase() }}</span>
+      Olá, {{ authService.getUser()?.name }}
+    </span>
+    <button mat-button class="toolbar-btn toolbar-btn-sair" (click)="logout()">
+      <i class="material-icons btn-icon" aria-hidden="true">logout</i>Sair
+    </button>
   </ng-container>
 
   <ng-template #loggedOut>
-    <button mat-button routerLink="/login">Entrar</button>
-    <button mat-button routerLink="/register">Cadastrar</button>
+    <button mat-button class="toolbar-btn toolbar-btn-entrar" routerLink="/login">
+      <i class="material-icons btn-icon" aria-hidden="true">login</i>Entrar
+    </button>
+    <button mat-button class="toolbar-btn toolbar-btn-cadastrar" routerLink="/register">
+      <i class="material-icons btn-icon" aria-hidden="true">person_add</i>Cadastrar
+    </button>
   </ng-template>
 </mat-toolbar>
 
