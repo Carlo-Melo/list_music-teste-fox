@@ -1,10 +1,11 @@
   import { Component } from '@angular/core';
   import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-  import { HttpClient } from '@angular/common/http'; 
-  import { ReactiveFormsModule } from '@angular/forms';
+  import { HttpClient } from '@angular/common/http';
+  import { ReactiveFormsModule, FormsModule } from '@angular/forms';
   import { CommonModule } from '@angular/common';
   import { Router } from '@angular/router';
   import { MusicService } from '../music.service';
+  import { SpotifyService, SpotifyTrack } from '../spotify.service';
   import { MatSnackBar } from '@angular/material/snack-bar'
   import { MatFormFieldModule } from '@angular/material/form-field';
   import { MatInputModule } from '@angular/material/input';
@@ -12,14 +13,27 @@
   @Component({
     selector: 'app-news',
     standalone: true,
-    imports: [ReactiveFormsModule, CommonModule, MatFormFieldModule, MatInputModule],
+    imports: [ReactiveFormsModule, FormsModule, CommonModule, MatFormFieldModule, MatInputModule],
     templateUrl: './news.component.html',
     styleUrl: './news.component.css'
   })
   export class NewsComponent {
     musicForm: FormGroup;
+    spotifyQuery = '';
+    spotifyResults: SpotifyTrack[] = [];
+    searchingSpotify = false;
+    searchedSpotify = false;
+    selectedCover: string | null = null;
+    selectedSpotifyUrl: string | null = null;
 
-    constructor(private formBuilder: FormBuilder, private http: HttpClient, private musicService: MusicService, private router: Router, private snackBar: MatSnackBar) { 
+    constructor(
+      private formBuilder: FormBuilder,
+      private http: HttpClient,
+      private musicService: MusicService,
+      private spotifyService: SpotifyService,
+      private router: Router,
+      private snackBar: MatSnackBar
+    ) {
       this.musicForm = this.formBuilder.group({
         singer: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(50)]],
         song: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(50)]],
@@ -28,9 +42,58 @@
       });
     }
 
+    // Busca músicas no Spotify pelo nome digitado
+    searchSpotify(): void {
+      if (!this.spotifyQuery.trim()) return;
+
+      this.searchingSpotify = true;
+      this.searchedSpotify = false;
+      this.spotifyService.search(this.spotifyQuery).subscribe({
+        next: (results) => {
+          this.spotifyResults = results;
+          this.searchingSpotify = false;
+          this.searchedSpotify = true;
+        },
+        error: (error) => {
+          console.error('Erro ao buscar no Spotify', error);
+          this.snackBar.open('Erro ao buscar no Spotify. Tente novamente.', 'Fechar', {
+            duration: 3000,
+            horizontalPosition: 'center',
+            verticalPosition: 'top',
+          });
+          this.searchingSpotify = false;
+          this.searchedSpotify = true;
+        }
+      });
+    }
+
+    // Preenche o formulário automaticamente com os dados da música escolhida
+    selectTrack(track: SpotifyTrack): void {
+      this.musicForm.patchValue({
+        singer: track.singer,
+        song: track.song
+      });
+      this.selectedCover = track.albumCover;
+      this.selectedSpotifyUrl = track.spotifyUrl;
+      this.spotifyResults = [];
+      this.spotifyQuery = '';
+      this.searchedSpotify = false;
+
+      if (track.artistId) {
+        this.spotifyService.getArtistGenre(track.artistId).subscribe({
+          next: (data) => {
+            if (data.genre) {
+              this.musicForm.patchValue({ genre: data.genre });
+            }
+          },
+          error: (error) => console.error('Erro ao buscar gênero no Spotify', error)
+        });
+      }
+    }
+
     onSubmit() {
       if (this.musicForm.valid) {
-        const newMusic = this.musicForm.value;
+        const newMusic = { ...this.musicForm.value, albumCover: this.selectedCover, spotifyUrl: this.selectedSpotifyUrl };
         this.musicService.createMusic(newMusic).subscribe({
           next: (response) => {
             console.log('Música cadastrada com sucesso!', response);
@@ -40,6 +103,8 @@
               verticalPosition: 'top',
             });
             this.musicForm.reset();
+            this.selectedCover = null;
+            this.selectedSpotifyUrl = null;
             this.router.navigate(['/list']);
           },
           error: (error) => {

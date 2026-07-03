@@ -11,6 +11,8 @@ export interface Music {
   createdBy?: string;
   createdByName?: string;
   isPublic?: boolean;
+  albumCover?: string | null;
+  spotifyUrl?: string | null;
 }
 
 @Injectable({
