@@ -1,1 +1,16 @@
+<mat-toolbar color="primary">
+  <span routerLink="/list" class="brand">Music Crud</span>
+  <span class="spacer"></span>
+
+  <ng-container *ngIf="authService.isLoggedIn(); else loggedOut">
+    <span class="user-name">Olá, {{ authService.getUser()?.name }}</span>
+    <button mat-button (click)="logout()">Sair</button>
+  </ng-container>
+
+  <ng-template #loggedOut>
+    <button mat-button routerLink="/login">Entrar</button>
+    <button mat-button routerLink="/register">Cadastrar</button>
+  </ng-template>
+</mat-toolbar>
+
 <router-outlet></router-outlet>
