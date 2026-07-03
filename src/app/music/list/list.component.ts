@@ -6,25 +6,29 @@ import { Router } from '@angular/router';
 import { Music, MusicService } from '../music.service';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatCardModule} from '@angular/material/card';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { AuthService } from '../../auth/auth.service';
+import { ConfirmDialogComponent } from '../../shared/confirm-dialog/confirm-dialog.component';
 
 @Component({
   selector: 'app-list',
   standalone: true,
-  imports: [CommonModule, MatTableModule, MatCardModule],
+  imports: [CommonModule, MatTableModule, MatCardModule, MatDialogModule],
   templateUrl: './list.component.html',
   styleUrls: ['./list.component.css']
 })
 export class ListComponent implements OnInit {
   musicList: Music[] = [];
-  displayedColumns: string[] = ['singer', 'song', 'genre', 'registrationDate', 'createdByName'];
+  displayedColumns: string[] = ['albumCover', 'singer', 'song', 'genre', 'registrationDate', 'createdByName'];
   viewMode: 'cards' | 'table' = 'cards';
+  loading = true;
 
   constructor(
     private http: HttpClient,
     private router: Router,
     private musicService: MusicService,
     private snackBar: MatSnackBar,
+    private dialog: MatDialog,
     public authService: AuthService
   ) {}
 
@@ -35,6 +39,7 @@ export class ListComponent implements OnInit {
 
   fetchMusic(): void {
     console.log('Iniciando a busca de músicas...');
+    this.loading = true;
     this.musicService.getMusics().subscribe({
       next: (data) => {
         this.musicList = data;
@@ -46,19 +51,30 @@ export class ListComponent implements OnInit {
           horizontalPosition: 'center',
           verticalPosition: 'top',
         });
+        this.loading = false;
       },
       complete: () => {
         console.info('Busca de músicas concluída');
+        this.loading = false;
       }
     });
   }
 
-  // Função para confirmar e excluir música
+  // Função para confirmar e excluir música (modal customizado, no lugar do window.confirm nativo)
   confirmDelete(musicId: string): void {
-    const confirmation = window.confirm('Tem certeza de que deseja excluir esta música?');
-    if (confirmation) {
-      this.deleteMusic(musicId);
-    }
+    const dialogRef = this.dialog.open(ConfirmDialogComponent, {
+      data: {
+        title: 'Excluir música',
+        message: 'Tem certeza de que deseja excluir esta música? Essa ação não pode ser desfeita.',
+        confirmText: 'Excluir',
+        cancelText: 'Cancelar'
+      }
+    });
+    dialogRef.afterClosed().subscribe((confirmed) => {
+      if (confirmed) {
+        this.deleteMusic(musicId);
+      }
+    });
   }
 
   // Função para excluir música
