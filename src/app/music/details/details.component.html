@@ -1,31 +1,39 @@
 <div class="container mx-auto">
-    <h2 class="text-2xl font-semibold leading-7 text-gray-900 text-center">Detalhes da Música</h2>
+    <h2 class="page-title text-lg font-medium leading-6 text-gray-900 text-center">Detalhes da Música</h2>
   
-    <div *ngIf="music && !isEditing" class="bg-white shadow-md rounded-lg p-6 my-6 text-center">
+    <div *ngIf="music && !isEditing" class="glass-panel p-6 my-6 text-center">
+      <div style="position: relative; width: 200px; margin: 0 auto 1rem;">
+        <img *ngIf="music.albumCover" [src]="music.albumCover" [alt]="'Capa de ' + music.song" class="rounded" style="width: 200px; height: 200px; object-fit: cover; display: block;">
+        <a *ngIf="music.spotifyUrl" [href]="music.spotifyUrl" target="_blank" rel="noopener" class="play-button" title="Ouvir no Spotify" style="position: absolute; bottom: 8px; right: 8px;">
+          <i class="material-icons" aria-hidden="true">play_arrow</i>
+        </a>
+      </div>
       <p><strong>Cantor:</strong> {{ music.singer }}</p>
       <p><strong>Música:</strong> {{ music.song }}</p>
-      <p><strong>Gênero:</strong> {{ music.genre }}</p>
+      <p><strong>Gênero:</strong> <span class="chip-genre">{{ music.genre }}</span></p>
       <p><strong>Data de Registro:</strong> {{ music.registrationDate | date: 'yyyy-MM-dd':'UTC' }}</p>
       <p *ngIf="music.createdByName"><strong>Publicado por:</strong> {{ music.createdByName }}</p>
-      <p *ngIf="music.isPublic" class="text-green-600 font-medium">Pública</p>
+      <span *ngIf="music.isPublic" class="badge-public">Pública</span>
 
+      <div class="button-row">
         <!-- Botão para editar (só pra quem cadastrou a música) -->
-        <button *ngIf="isOwner()" class="bg-blue-500 text-white p-2 rounded-md hover:bg-blue-600 mt-4" (click)="toggleEdit()">
-            Editar
+        <button *ngIf="isOwner()" class="bg-blue-500 text-white p-2 rounded-md hover:bg-blue-600" (click)="toggleEdit()">
+            <i class="material-icons btn-icon" aria-hidden="true">edit</i>Editar
         </button>
         <!-- Botão para publicar/despublicar (só pra quem cadastrou a música) -->
-        <button *ngIf="isOwner()" class="bg-purple-600 text-white p-2 rounded-md hover:bg-purple-700 mt-4" (click)="togglePublic()">
-            {{ music.isPublic ? 'Tornar Privada' : 'Publicar Música' }}
+        <button *ngIf="isOwner()" class="bg-purple-600 text-white p-2 rounded-md hover:bg-purple-700" (click)="togglePublic()">
+            <i class="material-icons btn-icon" aria-hidden="true">{{ music.isPublic ? 'lock' : 'public' }}</i>{{ music.isPublic ? 'Tornar Privada' : 'Publicar Música' }}
         </button>
         <!-- Botão para voltar à lista de músicas -->
-        <button class="bg-black text-white p-2 rounded-md hover:bg-gray-600 mt-4" (click)="goBackToList()">
-            Voltar para a Lista
+        <button class="bg-black text-white p-2 rounded-md hover:bg-gray-600" (click)="goBackToList()">
+            <i class="material-icons btn-icon" aria-hidden="true">arrow_back</i>Voltar para a Lista
         </button>
+      </div>
     </div>
     
     <!-- Formulário de edição -->
-    <div *ngIf="isEditing" class="border-b border-gray-900/10 pb-12">
-      <h3 class="text-2xl font-semibold leading-7 text-gray-900 text-center">Editar Música</h3>
+    <div *ngIf="isEditing" class="glass-panel p-6 my-6">
+      <h3 class="page-title text-lg font-medium leading-6 text-gray-900 text-center">Editar Música</h3>
       <form [formGroup]="musicForm" (ngSubmit)="updateMusic()" class="mt-10 grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-6">
         
         <!-- Cantor -->
@@ -87,7 +95,7 @@
             type="submit"
             class="w-full bg-indigo-600 text-white font-medium p-2 rounded-md hover:bg-indigo-700 focus:ring-2 focus:ring-indigo-600 focus:ring-inset"
           >
-            Editar Música
+            <i class="material-icons btn-icon" aria-hidden="true">save</i>Editar Música
           </button>
         </div>
       </form>

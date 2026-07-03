@@ -1,3 +1,39 @@
+.list-title {
+  margin: 0.5rem 0 1rem;
+  letter-spacing: -0.005em;
+}
+
 .shadow-custom {
-  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1); /* Ajuste os valores conforme necessário */
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+}
+
+.album-cover {
+  height: 180px;
+  object-fit: cover;
+  border-radius: 20px 20px 0 0;
+}
+
+/* Padroniza a altura dos cards na grade: independente de ter capa, selo
+   "Pública" ou nome de gênero mais longo, todos ficam com a mesma altura
+   e os botões de ação alinhados na mesma posição. */
+.example-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.example-card .mat-mdc-card-content {
+  flex: 1 1 auto;
+}
+
+.example-card .mat-mdc-card-actions {
+  margin-top: auto !important;
+}
+
+/* Reserva o espaço do selo "Pública" mesmo quando a música é privada,
+   pra não variar a altura do conteúdo entre os cards. */
+.example-card .badge-public-slot {
+  display: block;
+  min-height: 24px;
+  margin-top: 6px;
 }

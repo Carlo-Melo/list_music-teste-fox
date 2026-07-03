@@ -1,43 +1,76 @@
 <div class="container mx-auto">
-  <h2 class="text-2xl font-semibold leading-7 text-gray-900 text-center">Listagem de Músicas</h2>
+  <h2 class="list-title text-lg font-medium leading-6 text-gray-900 text-center">Listagem de Músicas</h2>
 
   <!-- Botão para adicionar nova música (exige login) -->
   <div class="flex justify-end my-4" *ngIf="authService.isLoggedIn()">
     <button class="mx-2 bg-green-600 text-white font-medium p-2 rounded-md hover:bg-green-700" (click)="addNewMusic()">
-      Adicionar Nova Música
+      <i class="material-icons btn-icon" aria-hidden="true">add</i>Adicionar Nova Música
     </button>
   </div>
-  
+
   <!-- Botão para alternar entre Cards e Tabela -->
   <div class="flex justify-center my-4">
-    <button class="mx-2 bg-indigo-600 text-white font-medium p-2 rounded-md hover:bg-indigo-700" (click)="viewMode = 'cards'">Cards</button>
-    <button class="mx-2 bg-indigo-600 text-white font-medium p-2 rounded-md hover:bg-indigo-700" (click)="viewMode = 'table'">Tabela</button>
+    <button class="mx-2 bg-indigo-600 text-white font-medium p-2 rounded-md hover:bg-indigo-700" [class.is-active]="viewMode === 'cards'" (click)="viewMode = 'cards'">
+      <i class="material-icons btn-icon" aria-hidden="true">grid_view</i>Cards
+    </button>
+    <button class="mx-2 bg-indigo-600 text-white font-medium p-2 rounded-md hover:bg-indigo-700" [class.is-active]="viewMode === 'table'" (click)="viewMode = 'table'">
+      <i class="material-icons btn-icon" aria-hidden="true">table_rows</i>Tabela
+    </button>
+  </div>
+
+  <!-- Carregando -->
+  <div *ngIf="loading" class="flex justify-center my-10">
+    <span class="nt-spinner"></span>
+  </div>
+
+  <!-- Estado vazio -->
+  <div *ngIf="!loading && musicList.length === 0" class="glass-panel p-10 my-6 empty-state">
+    <i class="material-icons" aria-hidden="true">music_off</i>
+    <p class="mt-2">Nenhuma música encontrada. Que tal cadastrar a primeira?</p>
   </div>
 
   <!-- Exibição em Cards -->
-  <div *ngIf="viewMode === 'cards'" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+  <div *ngIf="!loading && musicList.length > 0 && viewMode === 'cards'" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
     <mat-card *ngFor="let music of musicList" class="example-card shadow-custom" appearance="outlined">
+      <img *ngIf="music.albumCover" mat-card-image [src]="music.albumCover" [alt]="'Capa de ' + music.song" class="album-cover">
       <mat-card-header>
-        <div mat-card-avatar class="example-header-image"></div>
+        <div *ngIf="!music.albumCover" mat-card-avatar class="example-header-image"></div>
         <mat-card-title>{{ music.singer }}</mat-card-title>
         <mat-card-subtitle>{{ music.song }}</mat-card-subtitle>
       </mat-card-header>
       <mat-card-content>
-        <p><strong>Gênero:</strong> {{ music.genre }}</p>
+        <p><strong>Gênero:</strong> <span class="chip-genre">{{ music.genre }}</span></p>
         <p><strong>Data de Registro:</strong> {{ music.registrationDate | date: 'yyyy-MM-dd':'UTC' }}</p>
         <p *ngIf="music.createdByName"><strong>Publicado por:</strong> {{ music.createdByName }}</p>
-        <p *ngIf="music.isPublic" class="text-green-600 font-medium">Pública</p>
+        <span class="badge-public-slot">
+          <span *ngIf="music.isPublic" class="badge-public">Pública</span>
+        </span>
       </mat-card-content>
       <mat-card-actions class="justify-center">
-        <button mat-button class="bg-indigo-500 text-white p-2 rounded-md hover:bg-indigo-600" (click)="viewDetails(music._id)">DETALHES</button>
-        <button *ngIf="isOwner(music)" mat-button class="bg-red-500 text-white p-2 rounded-md hover:bg-red-600" (click)="confirmDelete(music._id)">EXCLUIR</button>
+        <a *ngIf="music.spotifyUrl" [href]="music.spotifyUrl" target="_blank" rel="noopener" class="play-button" title="Ouvir no Spotify" (click)="$event.stopPropagation()">
+          <i class="material-icons" aria-hidden="true">play_arrow</i>
+        </a>
+        <button mat-button class="bg-indigo-500 text-white p-2 rounded-md hover:bg-indigo-600" (click)="viewDetails(music._id)">
+          <i class="material-icons btn-icon" aria-hidden="true">info</i>DETALHES
+        </button>
+        <button *ngIf="isOwner(music)" mat-button class="bg-red-500 text-white p-2 rounded-md hover:bg-red-600" (click)="confirmDelete(music._id)">
+          <i class="material-icons btn-icon" aria-hidden="true">delete</i>EXCLUIR
+        </button>
       </mat-card-actions>
     </mat-card>
-  </div>  
+  </div>
 
   <!-- Exibição em Tabela -->
-  <div *ngIf="viewMode === 'table'" class="overflow-x-auto">
-    <table mat-table [dataSource]="musicList" class="min-w-full bg-white shadow-md rounded-lg">
+  <div *ngIf="!loading && musicList.length > 0 && viewMode === 'table'" class="overflow-x-auto glass-panel p-2">
+    <table mat-table [dataSource]="musicList" class="min-w-full">
+      <!-- Coluna Capa -->
+      <ng-container matColumnDef="albumCover">
+        <th mat-header-cell *matHeaderCellDef> Capa </th>
+        <td mat-cell *matCellDef="let music">
+          <img *ngIf="music.albumCover" [src]="music.albumCover" [alt]="'Capa de ' + music.song" class="w-10 h-10 rounded">
+        </td>
+      </ng-container>
+
       <!-- Coluna Cantor -->
       <ng-container matColumnDef="singer">
         <th mat-header-cell *matHeaderCellDef> Cantor </th>
@@ -53,7 +86,7 @@
       <!-- Coluna Gênero -->
       <ng-container matColumnDef="genre">
         <th mat-header-cell *matHeaderCellDef> Gênero </th>
-        <td mat-cell *matCellDef="let music"> {{ music.genre }} </td>
+        <td mat-cell *matCellDef="let music"> <span class="chip-genre">{{ music.genre }}</span> </td>
       </ng-container>
 
       <!-- Coluna Data de Registro -->
@@ -65,22 +98,28 @@
       <!-- Coluna Publicado por -->
       <ng-container matColumnDef="createdByName">
         <th mat-header-cell *matHeaderCellDef> Publicado por </th>
-        <td mat-cell *matCellDef="let music"> {{ music.createdByName }} <span *ngIf="music.isPublic" class="text-green-600">(pública)</span> </td>
+        <td mat-cell *matCellDef="let music"> {{ music.createdByName }} <span *ngIf="music.isPublic" class="badge-public">pública</span> </td>
       </ng-container>
 
       <!-- Coluna para Ações -->
       <ng-container matColumnDef="actions">
         <th mat-header-cell *matHeaderCellDef> Ações </th>
         <td mat-cell *matCellDef="let music">
-          <!-- Botão para ver detalhes -->
-          <button class="bg-indigo-500 text-white p-2 rounded-md hover:bg-indigo-600" (click)="viewDetails(music._id)">
-            Detalhes
-          </button>
-          <!-- Botão de exclusão (só pra quem cadastrou a música) -->
-          <button *ngIf="isOwner(music)" class="bg-red-500 text-white p-2 rounded-md hover:bg-red-600"
-                  (click)="confirmDelete(music._id)">
-            Excluir
-          </button>
+          <div class="table-actions">
+            <!-- Botão de tocar no Spotify -->
+            <a *ngIf="music.spotifyUrl" [href]="music.spotifyUrl" target="_blank" rel="noopener" class="play-button play-button-sm" title="Ouvir no Spotify">
+              <i class="material-icons" aria-hidden="true">play_arrow</i>
+            </a>
+            <!-- Botão para ver detalhes -->
+            <button class="bg-indigo-500 text-white p-2 rounded-md hover:bg-indigo-600" (click)="viewDetails(music._id)">
+              <i class="material-icons btn-icon" aria-hidden="true">info</i>Detalhes
+            </button>
+            <!-- Botão de exclusão (só pra quem cadastrou a música) -->
+            <button *ngIf="isOwner(music)" class="bg-red-500 text-white p-2 rounded-md hover:bg-red-600"
+                    (click)="confirmDelete(music._id)">
+              <i class="material-icons btn-icon" aria-hidden="true">delete</i>Excluir
+            </button>
+          </div>
         </td>
       </ng-container>
 

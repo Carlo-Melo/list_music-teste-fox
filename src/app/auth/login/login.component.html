@@ -1,20 +1,26 @@
 <div class="auth-container">
   <mat-card class="auth-card">
-    <h2>Entrar</h2>
+    <h2 class="page-title text-lg font-medium leading-6 text-center">Entrar</h2>
     <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
-      <mat-form-field appearance="outline" class="full-width">
-        <mat-label>Email</mat-label>
-        <input matInput type="email" formControlName="email">
-        <mat-error *ngIf="loginForm.get('email')?.invalid">{{ getErrorMessage('email') }}</mat-error>
-      </mat-form-field>
+      <div class="field-group">
+        <label for="email" class="block text-sm font-medium leading-6 text-gray-900">Email*</label>
+        <input id="email" type="email" formControlName="email" class="glass-input mt-2" placeholder="seuemail@exemplo.com">
+        <p *ngIf="loginForm.get('email')?.invalid && loginForm.get('email')?.touched" class="text-red-500 text-xs mt-1">
+          {{ getErrorMessage('email') }}
+        </p>
+      </div>
 
-      <mat-form-field appearance="outline" class="full-width">
-        <mat-label>Senha</mat-label>
-        <input matInput type="password" formControlName="password">
-        <mat-error *ngIf="loginForm.get('password')?.invalid">{{ getErrorMessage('password') }}</mat-error>
-      </mat-form-field>
+      <div class="field-group">
+        <label for="password" class="block text-sm font-medium leading-6 text-gray-900">Senha*</label>
+        <input id="password" type="password" formControlName="password" class="glass-input mt-2" placeholder="••••••">
+        <p *ngIf="loginForm.get('password')?.invalid && loginForm.get('password')?.touched" class="text-red-500 text-xs mt-1">
+          {{ getErrorMessage('password') }}
+        </p>
+      </div>
 
-      <button mat-raised-button color="primary" type="submit" class="full-width">Entrar</button>
+      <button type="submit" class="w-full bg-indigo-600 text-white font-medium p-2 rounded-md hover:bg-indigo-700 full-width">
+        <i class="material-icons btn-icon" aria-hidden="true">login</i>Entrar
+      </button>
     </form>
     <p class="switch-link">Não tem conta? <a routerLink="/register">Cadastre-se</a></p>
   </mat-card>
